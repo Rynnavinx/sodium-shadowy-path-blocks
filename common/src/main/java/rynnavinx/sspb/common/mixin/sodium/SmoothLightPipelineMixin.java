@@ -36,7 +36,6 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.PathBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -55,6 +54,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import rynnavinx.sspb.common.access.sodium.SmoothLightPipelineAccess;
 import rynnavinx.sspb.common.client.SSPBClientMod;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+
 
 @Mixin(value = SmoothLightPipeline.class)
 public abstract class SmoothLightPipelineMixin implements SmoothLightPipelineAccess {
@@ -62,6 +65,36 @@ public abstract class SmoothLightPipelineMixin implements SmoothLightPipelineAcc
 	@Final @Shadow(remap = false)
 	private LightDataAccess lightCache;
 
+	@Unique
+	private static final MethodHandle sspb$getBrightnessHandle = sspb$createGetBrightnessHandle(); // underlying method is called getColor in 26.3
+
+
+	@Unique
+	private static MethodHandle sspb$createGetBrightnessHandle() {
+		MethodHandles.Lookup lookup = MethodHandles.lookup();
+
+		try {
+			return lookup.findVirtual(QuadInstance.class, "getColor", MethodType.methodType(int.class, int.class));
+		} catch (NoSuchMethodException e) {
+            try {
+                return lookup.findVirtual(QuadInstance.class, "getBrightness", MethodType.methodType(short.class, int.class))
+						.asType(MethodType.methodType(int.class, QuadInstance.class, int.class));
+            } catch (NoSuchMethodException | IllegalAccessException e2) {
+                throw new RuntimeException(e2);
+            }
+        } catch (IllegalAccessException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	@Unique
+	private int sspb$getBrightness(QuadInstance quadInstance, int vertex) { // underlying method is called getColor in 26.3
+		try {
+			return (int) sspb$getBrightnessHandle.invokeExact(quadInstance, vertex);
+		} catch (Throwable e) {
+			throw new RuntimeException(e);
+		}
+	}
 
 	@Unique
 	private float sspb$getModifiedAOWeight(float originalWeight, BlockPos pos){
@@ -140,6 +173,7 @@ public abstract class SmoothLightPipelineMixin implements SmoothLightPipelineAcc
 	@Unique
 	private final Vector3f sspb$vanillaPos3 = new Vector3f();
 
+
 	@Unique
 	private void sspb$calcVanilla(QuadViewImpl quad, float[] aoDest, int[] lightDest, BlockPos pos, Direction lightFace) {
 		BlockAndTintGetter level = lightCache.getLevel();
@@ -162,7 +196,7 @@ public abstract class SmoothLightPipelineMixin implements SmoothLightPipelineAcc
 
 		for (int i = 0; i < 4; i++) {
 			// the color is expected to be fully gray, so we can pick either one and be fine.
-			aoDest[i] = ARGB.redFloat(sspb$vanillaQuadInstance.getColor(i));
+			aoDest[i] = (float) (sspb$getBrightness(sspb$vanillaQuadInstance, i) & 0xFF) / 255.0f;
 			lightDest[i] = sspb$vanillaQuadInstance.getLightCoords(i);
 		}
 	}
