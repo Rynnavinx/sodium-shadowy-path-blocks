@@ -29,7 +29,7 @@ side = "CLIENT"
 [[dependencies.${mod_id}]]
 modId = "minecraft"
 type = "required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
-versionRange = "[1.21.11,)"
+versionRange = "[1.21.11]"
 ordering = "NONE"
 side = "BOTH"
 
