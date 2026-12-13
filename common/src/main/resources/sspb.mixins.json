@@ -6,7 +6,9 @@
   "compatibilityLevel": "JAVA_17",
   "client": [
     "minecraft.ModelBlockRendererAccessor",
-    "sodium.SmoothLightPipelineMixin"
+    "sodium.AbstractBlockRenderContextAccessor",
+    "sodium.SmoothLightPipelineMixin",
+    "sodium.WorkerRunnableMixin"
   ],
   "injectors": {
     "defaultRequire": 1

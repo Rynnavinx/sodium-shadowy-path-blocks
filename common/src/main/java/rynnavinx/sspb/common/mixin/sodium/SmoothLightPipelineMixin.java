@@ -46,12 +46,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import rynnavinx.sspb.common.access.sodium.SmoothLightPipelineAccess;
 import rynnavinx.sspb.common.client.SSPBClientMod;
 import rynnavinx.sspb.common.mixin.minecraft.ModelBlockRendererAccessor;
 
 
 @Mixin(value = SmoothLightPipeline.class)
-public abstract class SmoothLightPipelineMixin {
+public abstract class SmoothLightPipelineMixin implements SmoothLightPipelineAccess {
 
 	@Final @Shadow(remap = false)
 	private LightDataAccess lightCache;
@@ -108,7 +109,14 @@ public abstract class SmoothLightPipelineMixin {
 	// Because this instance is effectively thread-local, we preserve instances
 	// to avoid making a new allocation each call.
 	@Unique
-	private final ModelBlockRenderer.AmbientOcclusionRenderStorage sspb$vanillaCalc = new ModelBlockRenderer.AmbientOcclusionRenderStorage();
+	private ModelBlockRenderer.AmbientOcclusionRenderStorage sspb$vanillaCalc;
+	@Unique @Override
+	public void sspb$initVanillaCalc(){
+		if(sspb$vanillaCalc == null) {
+			sspb$vanillaCalc = new ModelBlockRenderer.AmbientOcclusionRenderStorage();
+		}
+	}
+
 	@Unique
 	private final Vector3f sspb$vanillaPos0 = new Vector3f();
 	@Unique
