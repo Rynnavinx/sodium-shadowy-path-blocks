@@ -4,7 +4,9 @@
   "package": "rynnavinx.sspb.common.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "sodium.SmoothLightPipelineMixin"
+    "sodium.AbstractBlockRenderContextAccessor",
+    "sodium.SmoothLightPipelineMixin",
+    "sodium.WorkerRunnableMixin"
   ],
   "injectors": {
     "defaultRequire": 1
