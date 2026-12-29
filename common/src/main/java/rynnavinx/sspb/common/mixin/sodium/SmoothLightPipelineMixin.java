@@ -46,13 +46,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import rynnavinx.sspb.common.access.sodium.SmoothLightPipelineAccess;
 import rynnavinx.sspb.common.client.SSPBClientMod;
 import rynnavinx.sspb.common.mixin.minecraft.ModelBlockRendererAccessor;
 
 
 @Mixin(value = SmoothLightPipeline.class)
-public abstract class SmoothLightPipelineMixin implements SmoothLightPipelineAccess {
+public abstract class SmoothLightPipelineMixin {
 
 	@Final @Shadow(remap = false)
 	private LightDataAccess lightCache;
@@ -110,13 +109,6 @@ public abstract class SmoothLightPipelineMixin implements SmoothLightPipelineAcc
 	// to avoid making a new allocation each call.
 	@Unique
 	private ModelBlockRenderer.AmbientOcclusionRenderStorage sspb$vanillaCalc;
-	@Unique @Override
-	public void sspb$initVanillaCalc(){
-		if(sspb$vanillaCalc == null) {
-			sspb$vanillaCalc = new ModelBlockRenderer.AmbientOcclusionRenderStorage();
-		}
-	}
-
 	@Unique
 	private final Vector3f sspb$vanillaPos0 = new Vector3f();
 	@Unique
@@ -129,6 +121,10 @@ public abstract class SmoothLightPipelineMixin implements SmoothLightPipelineAcc
 
 	@Unique
 	private void sspb$calcVanilla(QuadViewImpl quad, float[] aoDest, int[] lightDest, BlockPos pos, Direction lightFace, boolean shade) {
+		if (sspb$vanillaCalc == null) {
+			sspb$vanillaCalc = new ModelBlockRenderer.AmbientOcclusionRenderStorage();
+		}
+
 		BlockAndTintGetter level = lightCache.getLevel();
 
 		// calculateShape only uses the vertex positions and light face of the quad, so making a new BakedQuad every
